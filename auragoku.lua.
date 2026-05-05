@@ -1,0 +1,96 @@
+-- [[ GOKU WHITE BORDER FIRE - PHIÊN BẢN VIỀN RỰC SÁNG ]] --
+
+local player = game.Players.LocalPlayer
+local pgui = player:WaitForChild("PlayerGui")
+
+-- 1. Xóa Menu cũ để tránh trùng lặp
+if pgui:FindFirstChild("GokuBorderMenu") then pgui.GokuBorderMenu:Destroy() end
+
+-- 2. Tạo Giao diện Menu
+local sg = Instance.new("ScreenGui", pgui)
+sg.Name = "GokuBorderMenu"
+sg.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", sg)
+frame.Size = UDim2.new(0, 130, 0, 45)
+frame.Position = UDim2.new(0.02, 0, 0.4, 0)
+frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+frame.Active = true
+frame.Draggable = true
+Instance.new("UICorner", frame)
+
+local btn = Instance.new("TextButton", frame)
+btn.Size = UDim2.new(0.9, 0, 0.8, 0)
+btn.Position = UDim2.new(0.05, 0, 0.1, 0)
+btn.Text = "WHITE BORDER: OFF"
+btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+btn.TextColor3 = Color3.fromRGB(0, 0, 0)
+btn.Font = Enum.Font.GothamBold
+btn.TextSize = 10
+Instance.new("UICorner", btn)
+
+-- 3. Logic Aura Viền Lửa Trắng
+local auraActive = false
+
+local function CreateBorderAura()
+    local char = player.Character
+    if not char then return end
+    
+    -- Tạo Highlight để làm viền rực sáng (Mọi người thấy 100%)
+    local hl = Instance.new("Highlight")
+    hl.Name = "WhiteFireBorder"
+    hl.Parent = char
+    hl.Adornee = char
+    hl.FillColor = Color3.fromRGB(255, 255, 255)
+    hl.FillTransparency = 0.8 -- Làm mờ bên trong để nổi bật viền
+    hl.OutlineColor = Color3.fromRGB(255, 255, 255) -- Viền trắng tinh khiết
+    hl.OutlineTransparency = 0 -- Viền hiện rõ nét nhất
+    
+    -- Tạo thêm lớp lửa trắng bám sát vào các bộ phận để tạo hiệu ứng "cháy" ở viền
+    for _, part in pairs(char:GetChildren()) do
+        if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+            local fire = Instance.new("Fire", part)
+            fire.Name = "BorderFireEffect"
+            fire.Color = Color3.fromRGB(255, 255, 255)
+            fire.SecondaryColor = Color3.fromRGB(200, 200, 255)
+            fire.Size = 4 -- Nhỏ lại để chỉ ôm sát viền người
+            fire.Heat = 5
+        end
+    end
+end
+
+local function RemoveBorderAura()
+    local char = player.Character
+    if char then
+        local hl = char:FindFirstChild("WhiteFireBorder")
+        if hl then hl:Destroy() end
+        
+        for _, part in pairs(char:GetChildren()) do
+            if part:IsA("BasePart") then
+                local f = part:FindFirstChild("BorderFireEffect")
+                if f then f:Destroy() end
+            end
+        end
+    end
+end
+
+-- 4. Sự kiện Bật/Tắt
+btn.MouseButton1Click:Connect(function()
+    auraActive = not auraActive
+    if auraActive then
+        btn.Text = "WHITE BORDER: ON"
+        btn.BackgroundColor3 = Color3.fromRGB(200, 255, 255)
+        CreateBorderAura()
+    else
+        btn.Text = "WHITE BORDER: OFF"
+        btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        RemoveBorderAura()
+    end
+end)
+
+-- 5. Quy tắc: Chết là mất
+player.CharacterRemoving:Connect(function()
+    auraActive = false
+    btn.Text = "WHITE BORDER: OFF"
+    btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+end)
